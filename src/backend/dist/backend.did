@@ -1,0 +1,198 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type Timestamp = int;
+type TimeRange = 
+ variant {
+   all;
+   days30;
+   days7;
+ };
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type SocialLinks = 
+ record {
+   instagram: opt text;
+   linkedin: opt text;
+   tiktok: opt text;
+   twitter: opt text;
+   youtube: opt text;
+ };
+type ProductType = 
+ variant {
+   Booking:
+    record {
+      calendarServiceName: text;
+      sessionDuration: variant {
+                         min15;
+                         min30;
+                         min60;
+                       };
+    };
+   Course: record {
+             duration: nat;
+             moduleCount: nat;
+           };
+   DigitalDownload: record {fileMetadata: FileMetadata;};
+   Subscription:
+    record {
+      billingInterval: variant {
+                         monthly;
+                         yearly;
+                       };
+      stripeProductId: text;
+    };
+ };
+type ProductInput = 
+ record {
+   description: text;
+   imageUrl: text;
+   price: nat;
+   productType: ProductType;
+   published: bool;
+   title: text;
+ };
+type ProductId = nat;
+type ProductAnalytics = 
+ record {
+   productId: ProductId;
+   totalClicks: nat;
+   totalViews: nat;
+ };
+type Product = 
+ record {
+   clickCount: nat;
+   createdAt: Timestamp;
+   creatorId: CreatorId;
+   description: text;
+   id: ProductId;
+   imageUrl: text;
+   price: nat;
+   productType: ProductType;
+   published: bool;
+   title: text;
+   updatedAt: Timestamp;
+   viewCount: nat;
+ };
+type OrderStatus = 
+ variant {
+   completed;
+   failed;
+   pending;
+ };
+type OrderInput = 
+ record {
+   amount: nat;
+   buyerEmail: text;
+   currency: text;
+   productId: ProductId;
+   stripePaymentIntentId: text;
+ };
+type OrderId = nat;
+type Order = 
+ record {
+   amount: nat;
+   buyerEmail: text;
+   createdAt: Timestamp;
+   creatorId: CreatorId;
+   currency: text;
+   id: OrderId;
+   productId: ProductId;
+   status: OrderStatus;
+   stripePaymentIntentId: text;
+ };
+type FileMetadata = 
+ record {
+   name: text;
+   size: nat;
+   url: text;
+ };
+type CreatorProfileInput = 
+ record {
+   accentColor: text;
+   avatarUrl: text;
+   bio: text;
+   displayName: text;
+   fontPairing: text;
+   primaryColor: text;
+   slug: text;
+   socialLinks: SocialLinks;
+ };
+type CreatorProfile = 
+ record {
+   accentColor: text;
+   avatarUrl: text;
+   bio: text;
+   createdAt: Timestamp;
+   displayName: text;
+   fontPairing: text;
+   primaryColor: text;
+   "principal": principal;
+   slug: text;
+   socialLinks: SocialLinks;
+   updatedAt: Timestamp;
+ };
+type CreatorId = principal;
+type AnalyticsSummary = 
+ record {
+   byProduct: vec ProductAnalytics;
+   totalClicks: nat;
+   totalRevenue: nat;
+   totalViews: nat;
+ };
+service : {
+  confirmStripePayment: (paymentIntentId: text, status: OrderStatus) -> ();
+  createCheckoutSession: (productId: ProductId, buyerEmail: text, successUrl:
+   text, cancelUrl: text) -> (text);
+  createCreatorProfile: (input: CreatorProfileInput) -> (CreatorProfile);
+  createOrder: (input: OrderInput) -> (Order);
+  createProduct: (input: ProductInput) -> (Product);
+  deleteProduct: (id: ProductId) -> (bool);
+  getAnalytics: (range: TimeRange) -> (AnalyticsSummary) query;
+  getCreatorBySlug: (slug: text) -> (opt CreatorProfile) query;
+  getCreatorProfile: ("principal": principal) -> (opt CreatorProfile) query;
+  getCreatorRevenue: () -> (nat) query;
+  getProduct: (id: ProductId) -> (opt Product) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  isStripeConfigured: () -> (bool) query;
+  listMyProducts: () -> (vec Product) query;
+  listOrdersByCreator: () -> (vec Order) query;
+  listProductsByCreator: (creatorId: principal) -> (vec Product) query;
+  recordProductClick: (productId: ProductId) -> ();
+  recordProductView: (productId: ProductId) -> ();
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateCreatorProfile: (input: CreatorProfileInput) -> (CreatorProfile);
+  updateOrderStatus: (orderId: OrderId, status: OrderStatus) -> (Order);
+  updateProduct: (id: ProductId, input: ProductInput) -> (Product);
+}

@@ -1,0 +1,122 @@
+// Version: 1.0.0
+type AnalyticsEvent__857489327 =
+  {
+    kind : EventKind__284401463;
+    productId : ProductId__812159964;
+    timestamp : Timestamp__904099389
+  };
+type CreatorId__1019488338 = CreatorId__183172425;
+type CreatorId__183172425 = Principal;
+type CreatorProfile__175000303 =
+  {
+    accentColor : Text;
+    avatarUrl : Text;
+    bio : Text;
+    createdAt : Timestamp__904099389;
+    displayName : Text;
+    fontPairing : Text;
+    primaryColor : Text;
+    principal : Principal;
+    slug : Text;
+    socialLinks : SocialLinks__994723298;
+    updatedAt : Timestamp__904099389
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type EventKind__284401463 = {#click; #view};
+type FileMetadata__637781459 = {name : Text; size : Nat; url : Text};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OrderId__197865225 = Nat;
+type OrderId__501482578 = OrderId__197865225;
+type OrderStatus__337050237 = {#completed; #failed; #pending};
+type Order__539405663 =
+  {
+    amount : Nat;
+    buyerEmail : Text;
+    createdAt : Timestamp__904099389;
+    creatorId : CreatorId__1019488338;
+    currency : Text;
+    id : OrderId__501482578;
+    productId : ProductId__812159964;
+    status : OrderStatus__337050237;
+    stripePaymentIntentId : Text
+  };
+type ProductId__160010635 = Nat;
+type ProductId__812159964 = ProductId__160010635;
+type ProductType__329813198 =
+  {
+    #Booking :
+      {
+        calendarServiceName : Text;
+        sessionDuration : {#min15; #min30; #min60}
+      };
+    #Course : {duration : Nat; moduleCount : Nat};
+    #DigitalDownload : {fileMetadata : FileMetadata__637781459};
+    #Subscription :
+      {billingInterval : {#monthly; #yearly}; stripeProductId : Text}
+  };
+type Product__924554329 =
+  {
+    clickCount : Nat;
+    createdAt : Timestamp__904099389;
+    creatorId : CreatorId__1019488338;
+    description : Text;
+    id : ProductId__812159964;
+    imageUrl : Text;
+    price : Nat;
+    productType : ProductType__329813198;
+    published : Bool;
+    title : Text;
+    updatedAt : Timestamp__904099389;
+    viewCount : Nat
+  };
+type SocialLinks__994723298 =
+  {
+    instagram : ?Text;
+    linkedin : ?Text;
+    tiktok : ?Text;
+    twitter : ?Text;
+    youtube : ?Text
+  };
+type Timestamp__301639476 = Int;
+type Timestamp__904099389 = Timestamp__301639476;
+actor {
+  stable analyticsEvents :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?AnalyticsEvent__857489327]];
+      var elementIndex : Nat__490723111
+    };
+  stable counters : {var nextOrderId : Nat; var nextProductId : Nat};
+  stable orders :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Order__539405663]];
+      var elementIndex : Nat__490723111
+    };
+  stable products :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Product__924554329]];
+      var elementIndex : Nat__490723111
+    };
+  stable profiles :
+    {
+      var root : Node__46230540<Principal, CreatorProfile__175000303>;
+      var size : Nat__490723111
+    };
+  stable slugIndex :
+    {var root : Node__46230540<Text, Principal>; var size : Nat__490723111};
+  stable stripeConfig :
+    {
+      var allowedCountries : [Text];
+      var configured : Bool;
+      var secretKey : Text
+    }
+};
