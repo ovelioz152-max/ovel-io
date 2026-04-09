@@ -15,8 +15,10 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   useAnalytics,
   useCreatorProfile,
+  useGenerateReferralLink,
   useOrders,
   useProducts,
+  useReferralStats,
   useUpdateCreatorProfile,
 } from "@/hooks/use-backend";
 import { useFileUpload } from "@/hooks/use-file-upload";
@@ -24,9 +26,12 @@ import type { CreatorProfile } from "@/types";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  Check,
+  Copy,
   DollarSign,
   ExternalLink,
   Eye,
+  Link2,
   Loader2,
   Plus,
   ShoppingBag,
@@ -34,6 +39,7 @@ import {
   TrendingUp,
   Upload,
   User,
+  Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
@@ -46,6 +52,7 @@ interface ProfileFormState {
   displayName: string;
   bio: string;
   avatarUrl: string;
+  logoUrl: string;
   slug: string;
   primaryColor: string;
   accentColor: string;
@@ -73,7 +80,8 @@ function ProfileEditModal({
   const [form, setForm] = useState<ProfileFormState>({
     displayName: existing?.displayName ?? "",
     bio: existing?.bio ?? "",
-    avatarUrl: existing?.avatarUrl ?? "",
+    avatarUrl: existing?.avatarUrl ?? "/assets/logo.jpg",
+    logoUrl: existing?.logoUrl ?? "",
     slug: existing?.slug ?? "",
     primaryColor: existing?.primaryColor ?? "#f59e0b",
     accentColor: existing?.accentColor ?? "#10b981",
@@ -114,6 +122,7 @@ function ProfileEditModal({
         displayName: form.displayName,
         bio: form.bio,
         avatarUrl: form.avatarUrl,
+        logoUrl: form.logoUrl || undefined,
         slug: form.slug.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
         primaryColor: form.primaryColor,
         accentColor: form.accentColor,
@@ -190,6 +199,36 @@ function ProfileEditModal({
                 JPG, PNG, WebP up to 5MB
               </p>
             </div>
+          </div>
+
+          {/* Brand Logo URL */}
+          <div className="space-y-1.5">
+            <Label htmlFor="logoUrl">Brand logo URL</Label>
+            <Input
+              id="logoUrl"
+              type="url"
+              value={form.logoUrl}
+              onChange={set("logoUrl")}
+              placeholder="https://… or /assets/logo-brand.jpg"
+              data-ocid="profile-logo-url"
+            />
+            {form.logoUrl && (
+              <div className="flex items-center gap-3 mt-2 p-3 bg-muted/40 rounded-lg border border-border">
+                <img
+                  src={form.logoUrl}
+                  alt="Logo preview"
+                  className="max-h-[48px] max-w-[140px] w-auto h-auto object-contain"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display =
+                      "none";
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">Logo preview</p>
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Displayed above your avatar on your public storefront.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -330,6 +369,151 @@ function ProfileEditModal({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ── Referral Links Card ───────────────────────────────────────────────────────
+
+function ReferralLinksCard() {
+  const { data: referralStats, isLoading: statsLoading } = useReferralStats();
+  const { mutate: generateLink, isPending: isGenerating } =
+    useGenerateReferralLink();
+  const [copied, setCopied] = useState(false);
+
+  const referralUrl = referralStats?.byLink?.[0]
+    ? `${window.location.origin}/r/${referralStats.byLink[0].code}`
+    : null;
+
+  const handleCopy = () => {
+    if (!referralUrl) return;
+    navigator.clipboard.writeText(referralUrl).then(() => {
+      setCopied(true);
+      toast.success("Referral link copied!");
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  const handleGenerate = () => {
+    generateLink(undefined, {
+      onSuccess: () => toast.success("Referral link generated!"),
+      onError: () => toast.error("Failed to generate referral link"),
+    });
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.35, duration: 0.35 }}
+    >
+      <Card className="border-border">
+        <CardContent className="p-5">
+          {/* Header */}
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Link2 className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-display font-semibold text-foreground text-sm">
+                Referral Links
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Share your link and earn on every referral
+              </p>
+            </div>
+          </div>
+
+          {statsLoading ? (
+            <div className="space-y-3">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <div className="flex gap-2">
+                <Skeleton className="h-16 flex-1 rounded-lg" />
+                <Skeleton className="h-16 flex-1 rounded-lg" />
+              </div>
+            </div>
+          ) : referralUrl ? (
+            <>
+              {/* Link display + copy */}
+              <div
+                className="flex items-center gap-2 mb-4"
+                data-ocid="referral-link-display"
+              >
+                <div className="flex-1 min-w-0 flex items-center bg-muted/40 border border-border rounded-lg px-3 py-2 gap-2">
+                  <Link2 className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+                  <span className="text-xs text-foreground font-mono truncate">
+                    {referralUrl}
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 flex-shrink-0 min-h-[44px] px-3"
+                  onClick={handleCopy}
+                  aria-label="Copy referral link"
+                  data-ocid="referral-copy-btn"
+                >
+                  {copied ? (
+                    <Check className="w-4 h-4 text-primary" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                  <span className="text-xs">{copied ? "Copied!" : "Copy"}</span>
+                </Button>
+              </div>
+
+              {/* Stats badges */}
+              <div
+                className="grid grid-cols-2 gap-3"
+                data-ocid="referral-stats"
+              >
+                <div className="bg-muted/40 rounded-xl p-3 text-center border border-border">
+                  <p className="font-display font-bold text-xl text-foreground">
+                    {Number(referralStats?.totalClicks ?? 0).toLocaleString()}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Total Clicks
+                  </p>
+                </div>
+                <div className="bg-muted/40 rounded-xl p-3 text-center border border-border">
+                  <p className="font-display font-bold text-xl text-foreground">
+                    {Number(
+                      referralStats?.totalConversions ?? 0,
+                    ).toLocaleString()}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Conversions
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Empty state — no link yet */
+            <div className="text-center py-4">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Zap className="w-5 h-5 text-primary" />
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                Generate a unique referral link to share with your audience.
+              </p>
+              <Button
+                size="sm"
+                className="gap-1.5 min-h-[44px]"
+                onClick={handleGenerate}
+                disabled={isGenerating}
+                data-ocid="referral-generate-btn"
+              >
+                {isGenerating ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Link2 className="w-4 h-4" />
+                )}
+                {isGenerating ? "Generating…" : "Generate Referral Link"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
@@ -602,6 +786,11 @@ export default function Dashboard() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Referral Links */}
+      <div className="mb-8">
+        <ReferralLinksCard />
       </div>
 
       {/* Shortcuts */}

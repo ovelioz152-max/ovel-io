@@ -60,6 +60,7 @@ export interface SocialLinks {
   youtube?: string;
   tiktok?: string;
   website?: string;
+  linkedin?: string;
 }
 
 export interface CreatorProfile {
@@ -67,6 +68,7 @@ export interface CreatorProfile {
   displayName: string;
   bio: string;
   avatarUrl: string;
+  logoUrl?: string;
   socialLinks: SocialLinks;
   primaryColor: string;
   accentColor: string;
@@ -110,6 +112,78 @@ export interface AnalyticsSummary {
 
 export type TimeRange = "days7" | "days30" | "all";
 
+// ── Collection Types ─────────────────────────────────────────────────────────
+
+export type CollectionId = number;
+export type CreatorId = string;
+export type ProductId = string;
+
+export interface Collection {
+  id: CollectionId;
+  creatorId: CreatorId;
+  name: string;
+  description: string;
+  productIds: ProductId[];
+  featuredImage?: string;
+  isFeatured: boolean;
+  sortOrder: number;
+  createdAt: bigint;
+  updatedAt: bigint;
+}
+
+export interface CollectionInput {
+  name: string;
+  description: string;
+  productIds: ProductId[];
+  featuredImage?: string;
+  isFeatured: boolean;
+  sortOrder: number;
+}
+
+// ── Referral Types ───────────────────────────────────────────────────────────
+
+export interface ReferralLink {
+  id: string;
+  creatorId: CreatorId;
+  code: string;
+  url: string;
+  createdAt: bigint;
+}
+
+export interface ReferralStats {
+  totalClicks: bigint;
+  totalConversions: bigint;
+  totalRevenue: bigint;
+  byLink: Array<{
+    linkId: string;
+    code: string;
+    clicks: bigint;
+    conversions: bigint;
+    revenue: bigint;
+  }>;
+}
+
+// ── Social Share Types ───────────────────────────────────────────────────────
+
+export interface SocialShareCount {
+  productId: ProductId;
+  platform: string;
+  count: bigint;
+}
+
+// ── Extended Analytics ───────────────────────────────────────────────────────
+
+export interface ExtendedAnalyticsSummary {
+  totalViews: bigint;
+  totalClicks: bigint;
+  totalRevenue: bigint;
+  totalShares: bigint;
+  totalReferralClicks: bigint;
+  totalReferralConversions: bigint;
+  byProduct: ProductAnalytics[];
+  sharesByPlatform: SocialShareCount[];
+}
+
 // ── UI Helper Types ──────────────────────────────────────────────────────────
 
 export interface NavItem {
@@ -118,3 +192,5 @@ export interface NavItem {
 }
 
 export type LoadingState = "idle" | "loading" | "success" | "error";
+
+export type SocialPlatform = "twitter" | "facebook" | "linkedin" | "copy";

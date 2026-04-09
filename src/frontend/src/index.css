@@ -119,10 +119,20 @@
 }
 
 @layer utilities {
+  /* Transitions & Motion */
   .transition-smooth {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  .transition-fast {
+    transition: all 0.15s ease-out;
+  }
+
+  .transition-gentle {
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Button States */
   .btn-primary {
     @apply px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg transition-smooth hover:opacity-90 active:scale-95 disabled:opacity-50;
   }
@@ -131,11 +141,89 @@
     @apply px-6 py-3 bg-secondary text-secondary-foreground font-semibold rounded-lg transition-smooth hover:opacity-90 active:scale-95 disabled:opacity-50;
   }
 
+  .btn-ghost {
+    @apply px-6 py-3 bg-transparent text-foreground font-semibold rounded-lg transition-smooth hover:bg-muted active:bg-muted/80 disabled:opacity-50;
+  }
+
+  /* Card Variants */
   .card-elevated {
     @apply bg-card text-card-foreground rounded-lg shadow-sm border border-border;
   }
 
+  .card-interactive {
+    @apply bg-card text-card-foreground rounded-lg shadow-sm border border-border cursor-pointer transition-gentle hover:shadow-md hover:border-primary/20;
+  }
+
+  /* Loading & Skeleton */
+  .skeleton {
+    @apply bg-muted animate-pulse rounded-lg;
+  }
+
+  .skeleton-text {
+    @apply h-4 bg-muted rounded animate-pulse;
+  }
+
+  .skeleton-avatar {
+    @apply bg-muted rounded-full animate-pulse;
+  }
+
+  /* Product Cards */
   .product-badge {
     @apply inline-block px-3 py-1 text-xs font-semibold uppercase tracking-widest rounded-full bg-muted text-muted-foreground;
+  }
+
+  .product-image-container {
+    @apply overflow-hidden rounded-t-lg bg-muted relative;
+  }
+
+  .product-image {
+    @apply w-full h-full object-cover transition-gentle group-hover:scale-105;
+  }
+
+  /* Collection Cards */
+  .collection-header {
+    @apply p-4 sm:p-6 bg-muted/40 border-b border-border rounded-t-lg;
+  }
+
+  .collection-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-6;
+  }
+
+  /* Social Share */
+  .social-share-button {
+    @apply inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground bg-muted rounded-lg transition-fast hover:bg-muted/70 active:scale-95;
+  }
+
+  .social-icon {
+    @apply w-5 h-5;
+  }
+
+  /* Form States */
+  .input-field {
+    @apply px-4 py-2 bg-card border border-input rounded-lg text-foreground placeholder:text-muted-foreground transition-smooth focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:bg-muted disabled:cursor-not-allowed;
+  }
+
+  .form-error {
+    @apply text-xs text-destructive font-medium mt-1;
+  }
+
+  .form-success {
+    @apply text-xs text-accent font-medium mt-1;
+  }
+
+  /* Touch-friendly Targets */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+  }
+
+  /* Accessibility */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background;
+  }
+
+  /* Utility: Group interactions — use 'group' class directly on elements */
+  .group-interactive {
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }

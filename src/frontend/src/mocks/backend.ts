@@ -18,7 +18,7 @@ const sampleProfile = {
   slug: "alexcreator",
   accentColor: "#d97706",
   updatedAt: BigInt(1700000000000000000),
-  avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=alexcreator",
+  avatarUrl: "/assets/logo.jpg",
   fontPairing: "space-grotesk-figtree",
 };
 

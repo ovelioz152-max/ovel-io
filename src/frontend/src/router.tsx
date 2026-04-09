@@ -15,8 +15,12 @@ const HomePage = lazy(() => import("@/pages/Home"));
 const CreatorStorefrontPage = lazy(() => import("@/pages/CreatorStorefront"));
 const ProductDetailPage = lazy(() => import("@/pages/ProductDetail"));
 const CheckoutPage = lazy(() => import("@/pages/Checkout"));
+const CollectionDetailPage = lazy(() => import("@/pages/CollectionDetail"));
 const DashboardPage = lazy(() => import("@/pages/dashboard/Dashboard"));
 const DashboardProductsPage = lazy(() => import("@/pages/dashboard/Products"));
+const DashboardCollectionsPage = lazy(
+  () => import("@/pages/dashboard/Collections"),
+);
 const DashboardOrdersPage = lazy(() => import("@/pages/dashboard/Orders"));
 const DashboardAnalyticsPage = lazy(
   () => import("@/pages/dashboard/Analytics"),
@@ -68,6 +72,12 @@ const creatorRoute = createRoute({
   component: CreatorStorefrontPage,
 });
 
+const collectionDetailRoute = createRoute({
+  getParentRoute: () => layoutRoute,
+  path: "/creator/$slug/collection/$collectionId",
+  component: CollectionDetailPage,
+});
+
 const productRoute = createRoute({
   getParentRoute: () => layoutRoute,
   path: "/product/$id",
@@ -105,6 +115,12 @@ const dashboardProductsRoute = createRoute({
   component: DashboardProductsPage,
 });
 
+const dashboardCollectionsRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "/dashboard/collections",
+  component: DashboardCollectionsPage,
+});
+
 const dashboardOrdersRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "/dashboard/orders",
@@ -121,12 +137,14 @@ const routeTree = rootRoute.addChildren([
   layoutRoute.addChildren([
     homeRoute,
     creatorRoute,
+    collectionDetailRoute,
     productRoute,
     checkoutRoute,
   ]),
   dashboardLayoutRoute.addChildren([
     dashboardRoute,
     dashboardProductsRoute,
+    dashboardCollectionsRoute,
     dashboardOrdersRoute,
     dashboardAnalyticsRoute,
   ]),

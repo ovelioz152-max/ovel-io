@@ -15,6 +15,7 @@ import {
   BarChart2,
   ClipboardList,
   ExternalLink,
+  FolderOpen,
   LayoutDashboard,
   LogOut,
   Settings,
@@ -28,6 +29,7 @@ interface DashboardLayoutProps {
 const navItems = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/dashboard/products", icon: ShoppingBag },
+  { label: "Collections", href: "/dashboard/collections", icon: FolderOpen },
   { label: "Orders", href: "/dashboard/orders", icon: ClipboardList },
   { label: "Analytics", href: "/dashboard/analytics", icon: BarChart2 },
 ];

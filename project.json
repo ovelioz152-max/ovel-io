@@ -1,25 +1,24 @@
 {
-  "overview": "ovel.io is an all-in-one creator storefront platform where creators can showcase and sell digital products, courses, bookings, and subscriptions from a single branded page — with built-in checkout and analytics.",
+  "overview": "ovel.io is a Stan Store-inspired creator storefront platform. Creators can sell digital products, courses, subscriptions, and bookings from a fully customizable branded page — with Stripe payments, analytics, referral links, product collections, and social sharing built in.",
   "features": [
-    "Customizable creator profile with avatar, bio, and social links",
-    "Digital product listings: downloads, courses, bookings, subscriptions",
-    "Mobile-optimized storefront with one-tap purchase CTAs",
-    "Product detail pages with full description and checkout flow",
-    "Stripe-powered one-time and recurring payments",
-    "Creator analytics dashboard: views, clicks, and revenue",
-    "Search and filter by product type",
-    "Creator login via Internet Identity"
+    "Customizable creator profiles with avatar, bio, logo, and color themes",
+    "Product cards for digital downloads, courses, bookings, and subscriptions",
+    "Stripe-powered checkout for one-time and recurring payments",
+    "Referral link generation with click and signup tracking",
+    "Product collections to group and showcase related items",
+    "Social sharing buttons on products and creator pages",
+    "Creator dashboard with analytics, orders, and product management",
+    "Mobile-first storefront with search and filter"
   ],
-  "category": "productivity",
+  "category": "e-commerce",
   "tags": [
-    "creator",
+    "creator-economy",
     "storefront",
     "digital-products",
-    "ecommerce",
-    "stan-store",
-    "ovel-io",
-    "subscriptions",
-    "analytics"
+    "stripe",
+    "referral",
+    "collections",
+    "social-sharing"
   ],
-  "last_updated": "2026-04-09T09:08:08.146Z"
+  "last_updated": "2026-04-09T11:18:34.481Z"
 }

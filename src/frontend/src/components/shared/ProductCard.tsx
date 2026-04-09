@@ -21,19 +21,16 @@ export function ProductCard({
 }: ProductCardProps) {
   return (
     <Card
-      className={cn(
-        "group overflow-hidden border border-border hover:border-primary/30 hover:shadow-card transition-smooth cursor-pointer",
-        className,
-      )}
+      className={cn("card-interactive group overflow-hidden", className)}
       data-ocid="product-card"
     >
       {/* Product Image */}
-      <div className="relative aspect-[16/9] bg-muted overflow-hidden">
+      <div className="product-image-container aspect-[16/9]">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
             alt={product.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-smooth"
+            className="product-image"
             loading="lazy"
           />
         ) : (
@@ -67,7 +64,7 @@ export function ProductCard({
             <Link to="/product/$id" params={{ id: product.id }}>
               <Button
                 size="sm"
-                className="gap-1.5 font-semibold active:scale-95 transition-smooth"
+                className="gap-1.5 font-semibold active:scale-95 transition-smooth touch-target"
                 data-ocid="product-card-cta"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />

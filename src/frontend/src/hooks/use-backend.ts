@@ -1,9 +1,17 @@
 import { createActor } from "@/backend";
 import type {
   AnalyticsSummary,
+  Collection,
+  CollectionId,
+  CollectionInput,
+  CreatorId,
   CreatorProfile,
+  ExtendedAnalyticsSummary,
   Order,
   Product,
+  ProductId,
+  ReferralLink,
+  ReferralStats,
   TimeRange,
 } from "@/types";
 import { useActor } from "@caffeineai/core-infrastructure";
@@ -292,5 +300,232 @@ export function useRecordProductClick() {
         }
       ).recordProductClick(productId);
     },
+  });
+}
+
+// ── Collections ──────────────────────────────────────────────────────────────
+
+export function useCollectionsByCreator(creatorId: CreatorId) {
+  const { actor, isFetching } = useActor(createActor);
+
+  return useQuery<Collection[]>({
+    queryKey: ["collections", "creator", creatorId],
+    queryFn: async () => {
+      if (!actor) return [];
+      return (
+        actor as unknown as {
+          listCollectionsByCreator: (id: CreatorId) => Promise<Collection[]>;
+        }
+      ).listCollectionsByCreator(creatorId);
+    },
+    enabled: !!actor && !isFetching && !!creatorId,
+  });
+}
+
+export function useCollection(collectionId: CollectionId) {
+  const { actor, isFetching } = useActor(createActor);
+
+  return useQuery<Collection | null>({
+    queryKey: ["collection", collectionId],
+    queryFn: async () => {
+      if (!actor) return null;
+      const result = await (
+        actor as unknown as {
+          getCollection: (id: CollectionId) => Promise<Collection | null>;
+        }
+      ).getCollection(collectionId);
+      return result ?? null;
+    },
+    enabled: !!actor && !isFetching && collectionId != null,
+  });
+}
+
+export function useCreateCollection() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: CollectionInput) => {
+      if (!actor) throw new Error("Actor not available");
+      return (
+        actor as unknown as {
+          createCollection: (input: CollectionInput) => Promise<Collection>;
+        }
+      ).createCollection(input);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+    },
+  });
+}
+
+export function useUpdateCollection() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      collectionId,
+      input,
+    }: {
+      collectionId: CollectionId;
+      input: CollectionInput;
+    }) => {
+      if (!actor) throw new Error("Actor not available");
+      return (
+        actor as unknown as {
+          updateCollection: (
+            id: CollectionId,
+            input: CollectionInput,
+          ) => Promise<Collection>;
+        }
+      ).updateCollection(collectionId, input);
+    },
+    onSuccess: (_data, { collectionId }) => {
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+      queryClient.invalidateQueries({ queryKey: ["collection", collectionId] });
+    },
+  });
+}
+
+export function useDeleteCollection() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (collectionId: CollectionId) => {
+      if (!actor) throw new Error("Actor not available");
+      await (
+        actor as unknown as {
+          deleteCollection: (id: CollectionId) => Promise<void>;
+        }
+      ).deleteCollection(collectionId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+    },
+  });
+}
+
+export function useReorderCollections() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (orderedIds: CollectionId[]) => {
+      if (!actor) throw new Error("Actor not available");
+      await (
+        actor as unknown as {
+          reorderCollections: (ids: CollectionId[]) => Promise<void>;
+        }
+      ).reorderCollections(orderedIds);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+    },
+  });
+}
+
+export function useSetFeaturedCollection() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (collectionId: CollectionId) => {
+      if (!actor) throw new Error("Actor not available");
+      await (
+        actor as unknown as {
+          setFeaturedCollection: (id: CollectionId) => Promise<void>;
+        }
+      ).setFeaturedCollection(collectionId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["collections"] });
+    },
+  });
+}
+
+// ── Referral Links ────────────────────────────────────────────────────────────
+
+export function useGenerateReferralLink() {
+  const { actor } = useActor(createActor);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (): Promise<ReferralLink> => {
+      if (!actor) throw new Error("Actor not available");
+      return (
+        actor as unknown as {
+          generateReferralLink: () => Promise<ReferralLink>;
+        }
+      ).generateReferralLink();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["referralStats"] });
+    },
+  });
+}
+
+export function useReferralStats() {
+  const { actor, isFetching } = useActor(createActor);
+
+  return useQuery<ReferralStats | null>({
+    queryKey: ["referralStats"],
+    queryFn: async () => {
+      if (!actor) return null;
+      const result = await (
+        actor as unknown as {
+          getReferralStats: () => Promise<ReferralStats | null>;
+        }
+      ).getReferralStats();
+      return result ?? null;
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+// ── Social Share ──────────────────────────────────────────────────────────────
+
+export function useRecordSocialShare() {
+  const { actor } = useActor(createActor);
+
+  return useMutation({
+    mutationFn: async ({
+      productId,
+      platform,
+    }: {
+      productId: ProductId;
+      platform: string;
+    }) => {
+      if (!actor) return;
+      await (
+        actor as unknown as {
+          recordSocialShare: (
+            productId: ProductId,
+            platform: string,
+          ) => Promise<void>;
+        }
+      ).recordSocialShare(productId, platform);
+    },
+  });
+}
+
+// ── Extended Analytics ────────────────────────────────────────────────────────
+
+export function useExtendedAnalyticsSummary() {
+  const { actor, isFetching } = useActor(createActor);
+
+  return useQuery<ExtendedAnalyticsSummary | null>({
+    queryKey: ["extendedAnalytics"],
+    queryFn: async () => {
+      if (!actor) return null;
+      const result = await (
+        actor as unknown as {
+          getExtendedAnalyticsSummary: () => Promise<ExtendedAnalyticsSummary | null>;
+        }
+      ).getExtendedAnalyticsSummary();
+      return result ?? null;
+    },
+    enabled: !!actor && !isFetching,
   });
 }

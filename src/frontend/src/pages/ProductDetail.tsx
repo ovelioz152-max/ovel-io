@@ -1,11 +1,16 @@
 import { PriceDisplay } from "@/components/shared/PriceDisplay";
 import { ProductTypeBadge } from "@/components/shared/ProductTypeBadge";
+import { SocialShareGroup } from "@/components/shared/SocialShareButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useProduct, useRecordProductClick } from "@/hooks/use-backend";
-import type { Product, ProductType } from "@/types";
+import {
+  useProduct,
+  useRecordProductClick,
+  useRecordSocialShare,
+} from "@/hooks/use-backend";
+import type { Product, ProductId, ProductType, SocialPlatform } from "@/types";
 import { Link, useParams } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -17,6 +22,7 @@ import {
   FileText,
   Layers,
   RefreshCcw,
+  Share2,
   ShoppingBag,
   Zap,
 } from "lucide-react";
@@ -173,6 +179,7 @@ export default function ProductDetail() {
   const { id } = useParams({ from: "/layout/product/$id" });
   const { data: product, isLoading, isError } = useProduct(id);
   const { mutate: recordClick } = useRecordProductClick();
+  const { mutate: recordShare } = useRecordSocialShare();
 
   const displayProduct = product ?? sampleProduct;
 
@@ -208,6 +215,10 @@ export default function ProductDetail() {
 
   function handleCtaClick() {
     recordClick(displayProduct.id);
+  }
+
+  function handleShare(platform: SocialPlatform) {
+    recordShare({ productId: displayProduct.id as ProductId, platform });
   }
 
   return (
@@ -282,6 +293,29 @@ export default function ProductDetail() {
               ),
             )}
           </div>
+
+          {/* Social sharing */}
+          <Separator className="mb-5" />
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.15 }}
+            className="card-elevated rounded-xl p-4 mb-6"
+            data-ocid="product-share-section"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <Share2 className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-sm font-semibold text-foreground">
+                Share this product
+              </span>
+            </div>
+            <SocialShareGroup
+              url={typeof window !== "undefined" ? window.location.href : ""}
+              title={`Check out "${displayProduct.title}" on ovel.io`}
+              onShare={handleShare}
+              showLabels
+            />
+          </motion.div>
 
           <Separator className="mb-6" />
 
